@@ -1,0 +1,79 @@
+{
+  "info": {
+    "_postman_id": "f2f3cb8d-8f18-4bc2-a8f1-7dd2f5d9bb23",
+    "name": "Kafka Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Test collection for Gateway + Order/Inventory/Billing + Kafka (order-topic)"
+  },
+  "item": [
+    {
+      "name": "1) Create Order",
+      "item": [
+        {
+          "name": "POST Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"ORD-1001\",\n  \"item\": \"Laptop\",\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "POST http://localhost:8080/orders - Order Service publishes OrderCreated to order-topic"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2) Inventory",
+      "item": [
+        {
+          "name": "GET Stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/inventory/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "stock"]
+            },
+            "description": "Get stock (updated when orders are consumed from order-topic)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3) Billing",
+      "item": [
+        {
+          "name": "GET Invoices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/billing/invoices",
+              "host": ["{{baseUrl}}"],
+              "path": ["billing", "invoices"]
+            },
+            "description": "Get invoices generated when Billing Service consumes OrderCreated from order-topic"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
